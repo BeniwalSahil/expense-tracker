@@ -1,9 +1,10 @@
 "use client";
 
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "INR" });
+const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
-export default function SummaryCards({ expenses }) {
+export default function SummaryCards({ expenses, periodLabel }) {
     const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+    const average = expenses.length ? total / expenses.length : 0;
 
     const byCategory = expenses.reduce((acc, e) => {
         acc[e.category] = (acc[e.category] || 0) + e.amount;
@@ -11,28 +12,21 @@ export default function SummaryCards({ expenses }) {
     }, {});
 
     const entries = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+    const topCategory = entries[0]?.[0] || "—";
 
-    return (
-        <section className="summary">
-            <div className="card">
-                <span className="muted">Total spent</span>
-                <strong>{money.format(total)}</strong>
-                <span className="muted small">{expenses.length} transactions</span>
-            </div>
+    const cards = [
+        { label: "Total spent", value: money.format(total), helper: periodLabel, icon: "₹", tone: "purple" },
+        { label: "Transactions", value: expenses.length, helper: "recorded this period", icon: "↗", tone: "blue" },
+        { label: "Average spend", value: money.format(average), helper: "per transaction", icon: "≈", tone: "green" },
+        { label: "Top category", value: topCategory, helper: topCategory === "—" ? "no data yet" : money.format(entries[0][1]), icon: "✦", tone: "orange" },
+    ];
 
-            <div className="card">
-                <span className="muted">By category</span>
-                {entries.length === 0 && <span className="muted small">No data yet</span>}
-                {entries.map(([category, amount]) => (
-                    <div key={category} className="bar-row">
-                        <span>{category}</span>
-                        <div className="bar">
-                            <div style={{ width: `${(amount / total) * 100}%` }} />
-                        </div>
-                        <span>{money.format(amount)}</span>
-                    </div>
-                ))}
+    return <section className="summary-grid">
+        {cards.map((card) => (
+            <div className="stat-card" key={card.label}>
+                <div className={`stat-icon ${card.tone}`}>{card.icon}</div>
+                <div><span className="stat-label">{card.label}</span><strong className="stat-value">{card.value}</strong><span className="stat-helper">{card.helper}</span></div>
             </div>
+        ))}
         </section>
-    );
 }

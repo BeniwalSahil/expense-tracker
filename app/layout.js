@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-    title: "Expense Tracker",
-    description: "Track and analyze your expenses",
+    title: "Spendly · Personal Finance",
+    description: "A clear, simple dashboard for tracking your expenses.",
 };
 
 export default function RootLayout({ children }) {
