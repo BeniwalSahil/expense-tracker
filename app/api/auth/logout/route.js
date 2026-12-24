@@ -5,7 +5,11 @@ import { endSession } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export async function POST() {
-    await dbConnect();
-    await endSession();
-    return NextResponse.json({ success: true });
+    try {
+        await dbConnect();
+        await endSession();
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        return NextResponse.json({ error: "Could not log out" }, { status: 503 });
+    }
 }

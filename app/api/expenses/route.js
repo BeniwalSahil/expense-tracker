@@ -3,7 +3,8 @@ import { dbConnect } from "@/lib/mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import Expense from "@/models/Expense";
 import Group from "@/models/Group";
-import { makeEqualSplits } from "@/lib/expense-utils";
+import { makeEqualSplits, validateExpenseInput } from "@/lib/expense-utils";
+import mongoose from "mongoose";
 
 export const dynamic = "force-dynamic";
 
@@ -48,11 +49,14 @@ export async function POST(request) {
         await dbConnect();
         const user = await getCurrentUser();
         if (!user) return NextResponse.json({ error: "Please log in first" }, { status: 401 });
-        const body = await request.json();
+        const body = (await request.json()) || {};
+        const input = validateExpenseInput(body);
+        if (input.error) return NextResponse.json({ error: input.error }, { status: 400 });
         let groupId = body.groupId || null;
+        if (groupId && !mongoose.isValidObjectId(groupId)) return NextResponse.json({ error: "Invalid group" }, { status: 400 });
         let paidBy = user._id;
         let splitType = "personal";
-        let splits = [{ user: user._id, amount: Number(body.amount) }];
+        let splits = [{ user: user._id, amount: input.value.amount }];
 
         if (groupId) {
             const group = await Group.findOne({ _id: groupId, members: user._id }).lean();
@@ -62,14 +66,10 @@ export async function POST(request) {
             const selectedMembers = [...new Set(requestedMembers)].filter((member) => groupMemberIds.includes(member));
             if (!selectedMembers.length) return NextResponse.json({ error: "Select at least one person for this split" }, { status: 400 });
             splitType = "equal";
-            splits = makeEqualSplits(body.amount, selectedMembers);
+            splits = makeEqualSplits(input.value.amount, selectedMembers);
         }
         const expense = await Expense.create({
-            title: body.title,
-            amount: body.amount,
-            category: body.category,
-            date: body.date,
-            note: body.note || "",
+            ...input.value,
             owner: user._id,
             groupId,
             paidBy,

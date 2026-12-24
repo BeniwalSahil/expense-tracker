@@ -5,7 +5,7 @@ import ExpenseForm from "@/components/ExpenseForm";
 import SummaryCards from "@/components/SummaryCards";
 import SpendingOverview from "@/components/SpendingOverview";
 import AuthScreen from "@/components/AuthScreen";
-import GroupPanel from "@/components/GroupPanel";
+import AppSidebar from "@/components/AppSidebar";
 import BalancePanel from "@/components/BalancePanel";
 import Modal from "@/components/Modal";
 
@@ -104,18 +104,7 @@ export default function Home() {
 
     return (
         <main className="app-shell">
-            <aside className="sidebar">
-                <div>
-                    <div className="brand"><span className="brand-mark">₹</span><span>Spendly</span></div>
-                    <p className="brand-caption">Personal finance, simplified.</p>
-                    <nav className="nav" aria-label="Main navigation">
-                        <a className="nav-link active" href="#overview"><span className="nav-icon">⌂</span>Overview</a>
-                        <a className="nav-link" href="/transactions"><span className="nav-icon">↗</span>Transactions</a>
-                        <a className="nav-link" href="/settle"><span className="nav-icon">⇄</span>Settle up</a>
-                    </nav>
-                    <GroupPanel groups={groups} selectedGroupId={selectedGroupId} onSelect={setSelectedGroupId} onCreated={(group) => { setGroups((current) => [group, ...current]); setSelectedGroupId(group._id); }} user={authUser} onLogout={handleLogout} />
-                </div>
-            </aside>
+            <AppSidebar active="overview" groups={groups} selectedGroupId={selectedGroupId} onSelect={setSelectedGroupId} onCreated={(group) => { setGroups((current) => [group, ...current]); setSelectedGroupId(group._id); }} user={authUser} onLogout={handleLogout} />
 
             <div className="dashboard">
                 <header className="topbar">

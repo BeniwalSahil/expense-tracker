@@ -9,11 +9,15 @@ export const dynamic = "force-dynamic";
 const unauthorized = () => NextResponse.json({ error: "Please log in first" }, { status: 401 });
 
 export async function GET() {
-    await dbConnect();
-    const user = await getCurrentUser();
-    if (!user) return unauthorized();
-    const groups = await Group.find({ members: user._id }).populate("members", "name email").sort({ updatedAt: -1 }).lean();
-    return NextResponse.json(groups);
+    try {
+        await dbConnect();
+        const user = await getCurrentUser();
+        if (!user) return unauthorized();
+        const groups = await Group.find({ members: user._id }).populate("members", "name email").sort({ updatedAt: -1 }).lean();
+        return NextResponse.json(groups);
+    } catch (error) {
+        return NextResponse.json({ error: "Could not load groups" }, { status: 503 });
+    }
 }
 
 export async function POST(request) {

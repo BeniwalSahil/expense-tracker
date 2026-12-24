@@ -4,7 +4,7 @@ const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR
 
 const formatDate = (date) => new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(date));
 
-export default function ExpenseList({ expenses, loading, onEdit, onDelete }) {
+export default function ExpenseList({ expenses, loading, onEdit, onDelete, canManage = () => true }) {
     if (loading) return <div className="list-state"><span className="spinner" />Loading transactions...</div>;
     if (!expenses.length) return <div className="list-state empty-state"><span className="empty-icon">₹</span><strong>No expenses found</strong><p>Try adjusting your filters or add a new expense.</p></div>;
 
@@ -32,8 +32,7 @@ export default function ExpenseList({ expenses, loading, onEdit, onDelete }) {
                             <td className="date-cell">{formatDate(e.date)}</td>
                             <td className="right">{money.format(e.amount)}</td>
                             <td className="actions">
-                                <button className="icon-button" onClick={() => onEdit(e)} aria-label={`Edit ${e.title}`}>Edit</button>
-                                <button className="icon-button delete-button" onClick={() => onDelete(e._id)} aria-label={`Delete ${e.title}`}>Delete</button>
+                                {canManage(e) ? <><button className="icon-button" onClick={() => onEdit(e)} aria-label={`Edit ${e.title}`}>Edit</button><button className="icon-button delete-button" onClick={() => onDelete(e)} aria-label={`Delete ${e.title}`}>Delete</button></> : <span className="view-only">View only</span>}
                             </td>
                         </tr>
                     ))}

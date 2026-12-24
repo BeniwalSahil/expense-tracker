@@ -5,8 +5,12 @@ import { getCurrentUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-    await dbConnect();
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ user: null }, { status: 401 });
-    return NextResponse.json({ user });
+    try {
+        await dbConnect();
+        const user = await getCurrentUser();
+        if (!user) return NextResponse.json({ user: null }, { status: 401 });
+        return NextResponse.json({ user });
+    } catch (error) {
+        return NextResponse.json({ error: "Authentication service is unavailable" }, { status: 503 });
+    }
 }
