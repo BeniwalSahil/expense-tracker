@@ -7,7 +7,7 @@ export default function AppSidebar({ active = "overview", groups, selectedGroupI
     const [open, setOpen] = useState(false);
     const close = () => setOpen(false);
     const selectGroup = (id) => { onSelect(id); close(); };
-
+    // tesintg b branch
     return <>
         <button className="mobile-menu-button" onClick={() => setOpen(true)} aria-label="Open navigation menu"><span>☰</span></button>
         {open && <button className="sidebar-overlay" onClick={close} aria-label="Close navigation menu" />}
